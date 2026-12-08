@@ -1,0 +1,8 @@
+-r requirements.txt
+tensorflow==2.19.0
+tf-keras==2.19.0
+onnx2tf==1.26.3
+onnxslim==0.1.99
+onnx-graphsurgeon==0.6.1
+sng4onnx==2.0.1
+ai-edge-litert==2.4.1

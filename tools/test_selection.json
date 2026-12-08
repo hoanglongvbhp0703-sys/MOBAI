@@ -1,0 +1,220 @@
+[
+  {
+    "group": "Noise",
+    "id": "101087",
+    "source": "https://github.com/clausmichele/CBSD68-dataset/tree/master/CBSD68/original",
+    "clean": "BSD68/CBSD68/original/101087.jpg",
+    "split": "test",
+    "seed": 20261208
+  },
+  {
+    "group": "Noise",
+    "id": "103070",
+    "source": "https://github.com/clausmichele/CBSD68-dataset/tree/master/CBSD68/original",
+    "clean": "BSD68/CBSD68/original/103070.jpg",
+    "split": "test",
+    "seed": 20261209
+  },
+  {
+    "group": "Noise",
+    "id": "106024",
+    "source": "https://github.com/clausmichele/CBSD68-dataset/tree/master/CBSD68/original",
+    "clean": "BSD68/CBSD68/original/106024.jpg",
+    "split": "test",
+    "seed": 20261210,
+    "annotation": "annotations/Noise-106024.json",
+    "annotationSource": "Polygon and box traced manually on the clean reference; pilot label awaiting independent review.",
+    "cocoImageId": 3
+  },
+  {
+    "group": "Noise",
+    "id": "145086",
+    "source": "https://github.com/clausmichele/CBSD68-dataset/tree/master/CBSD68/original",
+    "clean": "BSD68/CBSD68/original/145086.jpg",
+    "split": "test",
+    "seed": 20261211
+  },
+  {
+    "group": "Noise",
+    "id": "157055",
+    "source": "https://github.com/clausmichele/CBSD68-dataset/tree/master/CBSD68/original",
+    "clean": "BSD68/CBSD68/original/157055.jpg",
+    "split": "test",
+    "seed": 20261212
+  },
+  {
+    "group": "Rain",
+    "id": "8",
+    "source": "https://www.kaggle.com/datasets/adeshpal/rain-100l",
+    "clean": "Rain100L/target/8.png",
+    "split": "test",
+    "input": "Rain100L/input/8.png",
+    "annotation": "annotations/Rain-8.json",
+    "annotationSource": "Polygon and box traced manually on the clean reference; pilot label awaiting independent review.",
+    "cocoImageId": 6
+  },
+  {
+    "group": "Rain",
+    "id": "11",
+    "source": "https://www.kaggle.com/datasets/adeshpal/rain-100l",
+    "clean": "Rain100L/target/11.png",
+    "split": "test",
+    "input": "Rain100L/input/11.png",
+    "annotation": "annotations/Rain-11.json",
+    "annotationSource": "Polygon and box traced manually on the clean reference; pilot label awaiting independent review.",
+    "cocoImageId": 7
+  },
+  {
+    "group": "Rain",
+    "id": "18",
+    "source": "https://www.kaggle.com/datasets/adeshpal/rain-100l",
+    "clean": "Rain100L/target/18.png",
+    "split": "test",
+    "input": "Rain100L/input/18.png",
+    "annotation": "annotations/Rain-18.json",
+    "annotationSource": "Polygon and box traced manually on the clean reference; pilot label awaiting independent review.",
+    "cocoImageId": 8
+  },
+  {
+    "group": "Rain",
+    "id": "23",
+    "source": "https://www.kaggle.com/datasets/adeshpal/rain-100l",
+    "clean": "Rain100L/target/23.png",
+    "split": "test",
+    "input": "Rain100L/input/23.png",
+    "annotation": "annotations/Rain-23.json",
+    "annotationSource": "Polygon and box traced manually on the clean reference; pilot label awaiting independent review.",
+    "cocoImageId": 9
+  },
+  {
+    "group": "Rain",
+    "id": "26",
+    "source": "https://www.kaggle.com/datasets/adeshpal/rain-100l",
+    "clean": "Rain100L/target/26.png",
+    "split": "test",
+    "input": "Rain100L/input/26.png",
+    "annotation": "annotations/Rain-26.json",
+    "annotationSource": "Polygon and box traced manually on the clean reference; pilot label awaiting independent review.",
+    "cocoImageId": 10
+  },
+  {
+    "group": "Haze",
+    "id": "0007_0.9_0.16",
+    "source": "https://huggingface.co/datasets/desonglll/reside-SOTS",
+    "clean": "SOTS/outdoor/gt/0007.png",
+    "split": "test/outdoor",
+    "input": "SOTS/outdoor/hazy/0007_0.9_0.16.jpg"
+  },
+  {
+    "group": "Haze",
+    "id": "0009_0.8_0.16",
+    "source": "https://huggingface.co/datasets/desonglll/reside-SOTS",
+    "clean": "SOTS/outdoor/gt/0009.png",
+    "split": "test/outdoor",
+    "input": "SOTS/outdoor/hazy/0009_0.8_0.16.jpg"
+  },
+  {
+    "group": "Haze",
+    "id": "0010_0.95_0.16",
+    "source": "https://huggingface.co/datasets/desonglll/reside-SOTS",
+    "clean": "SOTS/outdoor/gt/0010.png",
+    "split": "test/outdoor",
+    "input": "SOTS/outdoor/hazy/0010_0.95_0.16.jpg"
+  },
+  {
+    "group": "Haze",
+    "id": "0011_0.95_0.16",
+    "source": "https://huggingface.co/datasets/desonglll/reside-SOTS",
+    "clean": "SOTS/outdoor/gt/0011.png",
+    "split": "test/outdoor",
+    "input": "SOTS/outdoor/hazy/0011_0.95_0.16.jpg"
+  },
+  {
+    "group": "Haze",
+    "id": "0014_0.8_0.12",
+    "source": "https://huggingface.co/datasets/desonglll/reside-SOTS",
+    "clean": "SOTS/outdoor/gt/0014.png",
+    "split": "test/outdoor",
+    "input": "SOTS/outdoor/hazy/0014_0.8_0.12.jpg"
+  },
+  {
+    "group": "Blur",
+    "id": "GOPR0384_11_00_000001",
+    "source": "https://huggingface.co/datasets/snah/GOPRO_Large",
+    "clean": "test/GOPR0384_11_00/sharp/000001.png",
+    "split": "test",
+    "input": "test/GOPR0384_11_00/blur/000001.png"
+  },
+  {
+    "group": "Blur",
+    "id": "GOPR0384_11_05_004001",
+    "source": "https://huggingface.co/datasets/snah/GOPRO_Large",
+    "clean": "test/GOPR0384_11_05/sharp/004001.png",
+    "split": "test",
+    "input": "test/GOPR0384_11_05/blur/004001.png"
+  },
+  {
+    "group": "Blur",
+    "id": "GOPR0385_11_01_003011",
+    "source": "https://huggingface.co/datasets/snah/GOPRO_Large",
+    "clean": "test/GOPR0385_11_01/sharp/003011.png",
+    "split": "test",
+    "input": "test/GOPR0385_11_01/blur/003011.png"
+  },
+  {
+    "group": "Blur",
+    "id": "GOPR0410_11_00_000101",
+    "source": "https://huggingface.co/datasets/snah/GOPRO_Large",
+    "clean": "test/GOPR0410_11_00/sharp/000101.png",
+    "split": "test",
+    "input": "test/GOPR0410_11_00/blur/000101.png"
+  },
+  {
+    "group": "Blur",
+    "id": "GOPR0854_11_00_000001",
+    "source": "https://huggingface.co/datasets/snah/GOPRO_Large",
+    "clean": "test/GOPR0854_11_00/sharp/000001.png",
+    "split": "test",
+    "input": "test/GOPR0854_11_00/blur/000001.png"
+  },
+  {
+    "group": "LowLight",
+    "id": "22",
+    "source": "https://daooshee.github.io/BMVC2018website/",
+    "clean": "eval15/high/22.png",
+    "split": "test/eval15",
+    "input": "eval15/low/22.png"
+  },
+  {
+    "group": "LowLight",
+    "id": "79",
+    "source": "https://daooshee.github.io/BMVC2018website/",
+    "clean": "eval15/high/79.png",
+    "split": "test/eval15",
+    "input": "eval15/low/79.png"
+  },
+  {
+    "group": "LowLight",
+    "id": "111",
+    "source": "https://daooshee.github.io/BMVC2018website/",
+    "clean": "eval15/high/111.png",
+    "split": "test/eval15",
+    "input": "eval15/low/111.png"
+  },
+  {
+    "group": "LowLight",
+    "id": "493",
+    "source": "https://daooshee.github.io/BMVC2018website/",
+    "clean": "eval15/high/493.png",
+    "split": "test/eval15",
+    "input": "eval15/low/493.png"
+  },
+  {
+    "group": "LowLight",
+    "id": "547",
+    "source": "https://daooshee.github.io/BMVC2018website/",
+    "clean": "eval15/high/547.png",
+    "split": "test/eval15",
+    "input": "eval15/low/547.png"
+  }
+]

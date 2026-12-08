@@ -1,0 +1,11 @@
+.gradle/
+.idea/
+build/
+local.properties
+**/__pycache__/
+.venv/
+app/src/main/assets/models/*
+app/src/main/assets/datasets/*
+.kotlin/
+*.ckpt
+models/original/*.pt
