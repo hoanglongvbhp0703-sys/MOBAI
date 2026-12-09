@@ -61,7 +61,28 @@ fun quality(reference: Bitmap, prediction: Bitmap): Quality {
 
 data class Truth(val category: Int, val box: Box, val mask: BitSet?, val ignore: Boolean, val crowd: Boolean)
 
-data class EvaluatedImage(val id: String, val truth: List<Truth>, val before: List<Instance>, val after: List<Instance>)
+data class EvaluationLabel(val ignore: Boolean, val crowd: Boolean)
+class EvaluationMatch(val score: Float, val similarities: DoubleArray)
+data class EvaluatedImage(
+    val id: String,
+    val labels: Map<Int, List<EvaluationLabel>>,
+    val before: Map<Int, List<EvaluationMatch>>,
+    val after: Map<Int, List<EvaluationMatch>>,
+)
+
+internal fun matchDetections(
+    predictions: Sequence<Instance>, truth: Map<Int, List<Truth>>, segmentation: Boolean,
+): Map<Int, List<EvaluationMatch>> {
+    val matches = mutableMapOf<Int, MutableList<EvaluationMatch>>()
+    // NMS yields predictions in descending score order, as required by the evaluator.
+    for (instance in predictions) {
+        val ranked = matches.getOrPut(instance.category) { mutableListOf() }
+        if (ranked.size == 100) continue
+        val labels = truth[instance.category].orEmpty()
+        ranked += EvaluationMatch(instance.score, DoubleArray(labels.size) { iou(instance, labels[it], segmentation) })
+    }
+    return matches
+}
 data class AveragePrecision(val ap50: Double, val ap5095: Double) {
     fun json() = JSONObject().put("ap50", ap50).put("ap50_95", ap5095)
 }
@@ -71,19 +92,18 @@ data class MapReport(val overall: AveragePrecision, val classes: Map<Int, Averag
     })
 }
 
-fun evaluate(images: List<EvaluatedImage>, segmentation: Boolean, restored: Boolean): MapReport? {
-    val classes = images.flatMap { it.truth }.filterNot { it.ignore || it.crowd }.map { it.category }.distinct().sorted()
+fun evaluate(images: List<EvaluatedImage>, restored: Boolean): MapReport? {
+    val classes = images.flatMap { image ->
+        image.labels.filterValues { labels -> labels.any { !it.ignore && !it.crowd } }.keys
+    }.distinct().sorted()
     if (classes.isEmpty()) return null
 
     val scores = classes.associateWith { category ->
-        val truth = images.map { image ->
-            image.truth.filter { it.category == category }.sortedBy { it.ignore || it.crowd }
-        }
+        val truth = images.map { it.labels[category].orEmpty() }
         val positives = truth.sumOf { image -> image.count { !it.ignore && !it.crowd } }
         val ranked = images.flatMapIndexed { imageIndex, image ->
-            val instances = if (restored) image.after else image.before
-            instances.filter { it.category == category }.sortedByDescending { it.score }.take(100)
-                .map { PredictionMatch(imageIndex, it.score, truth[imageIndex].map { gt -> iou(it, gt, segmentation) }) }
+            val predictions = if (restored) image.after else image.before
+            predictions[category].orEmpty().map { PredictionMatch(imageIndex, it.score, it.similarities) }
         }.sortedByDescending { it.score }
         val ap = (50..95 step 5).map { percent ->
             val used = truth.map { BooleanArray(it.size) }
@@ -128,7 +148,7 @@ fun evaluate(images: List<EvaluatedImage>, segmentation: Boolean, restored: Bool
     return MapReport(AveragePrecision(scores.values.map { it.ap50 }.average(), scores.values.map { it.ap5095 }.average()), scores)
 }
 
-private data class PredictionMatch(val image: Int, val score: Float, val similarities: List<Double>)
+private data class PredictionMatch(val image: Int, val score: Float, val similarities: DoubleArray)
 
 private fun iou(instance: Instance, truth: Truth, segmentation: Boolean): Double {
     if (!segmentation) return instance.box.overlap(truth.box, truth.crowd)

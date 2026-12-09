@@ -84,7 +84,6 @@ private val workPages = setOf(Page.Restore, Page.Yolo, Page.Evaluate, Page.Bench
 
 @Composable
 fun MirageApp(vm: MirageViewModel) {
-    var allGroups by rememberSaveable { mutableStateOf(false) }
     var historyFilter by rememberSaveable { mutableStateOf("Tất cả") }
     var export by remember { mutableStateOf<Pair<Record, String>?>(null) }
     val importImage = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(vm::import) }
@@ -120,7 +119,7 @@ fun MirageApp(vm: MirageViewModel) {
                     active == Page.Benchmark -> Unit
                     active in workPages -> ActionBar(
                         if (canRun) active.action else "Chọn ảnh", if (canRun) active else Page.Dataset
-                    ) { if (canRun) vm.start(allGroups) else vm.openDataset(active) }
+                    ) { if (canRun) vm.start() else vm.openDataset(active) }
                     active == Page.Dataset && vm.selected.isNotEmpty() ->
                         ActionBar("Dùng ${vm.selected.size} ảnh", vm.datasetDestination) {
                             vm.navigate(vm.datasetDestination)
@@ -167,6 +166,7 @@ fun MirageApp(vm: MirageViewModel) {
                                             TextButton(onClick = vm::clearSelection, enabled = !vm.busy) { Text("Bỏ chọn") }
                                         }
                                     }
+                                    if (vm.datasetDestination == Page.Evaluate) SelectAllEvaluationImages(vm)
                                 }
                                 val subset = vm.samples.filter { it.group == vm.group }
                                 if (subset.isEmpty() && !vm.busy) item { Notice("Chưa có ảnh trong nhóm ${vm.group.dataset}.") }
@@ -266,10 +266,6 @@ fun MirageApp(vm: MirageViewModel) {
                                         if (active == Page.Evaluate && vm.selected.isEmpty()) {
                                             Text("Tập đánh giá", style = labType.titleMedium)
                                             ChoiceRow(Degradation.entries, vm.group, { vm.group = it }, { it.dataset }, !vm.busy)
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Checkbox(allGroups, { allGroups = it }, enabled = !vm.busy)
-                                                Text("Tất cả nhóm có dữ liệu")
-                                            }
                                         }
                                         Text("Chế độ thực thi", style = labType.titleMedium)
                                         val mode = if (vm.settings.mode == Mode.All) Mode.CPU else vm.settings.mode
@@ -456,7 +452,7 @@ private fun BenchmarkForm(vm: MirageViewModel, wide: Boolean) {
             }
         }
         Button(
-            onClick = { vm.start(false) },
+            onClick = { vm.start() },
             enabled = !vm.busy && vm.selected.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().height(49.dp),
             colors = ButtonDefaults.buttonColors(disabledContainerColor = selectedSurface, disabledContentColor = Color(0xff757575)),
@@ -602,6 +598,17 @@ private fun SampleTile(vm: MirageViewModel, sample: Sample, modifier: Modifier) 
 }
 
 @Composable
+private fun SelectAllEvaluationImages(vm: MirageViewModel) {
+    val samples = vm.evaluationSamples
+    if (samples.isNotEmpty()) {
+        OutlinedButton(
+            enabled = !vm.busy && (vm.selected.size != samples.size || samples.any { it.id !in vm.selected }),
+            onClick = vm::selectAllEvaluationImages,
+        ) { Text("Chọn tất cả ${samples.size} ảnh") }
+    }
+}
+
+@Composable
 private fun InputPanel(vm: MirageViewModel, page: Page) {
     val first = vm.samples.firstOrNull { it.id in vm.selected }
     Panel {
@@ -611,6 +618,7 @@ private fun InputPanel(vm: MirageViewModel, page: Page) {
                 Text(if (first == null) "Chọn ảnh" else "Đổi ảnh")
             }
         }
+        if (page == Page.Evaluate) SelectAllEvaluationImages(vm)
         if (first == null) {
             Text(if (page == Page.Evaluate) "Đánh giá tập ảnh mẫu hoặc chọn ảnh riêng." else "Chọn ảnh mẫu hoặc nhập ảnh từ máy.", color = muted)
         } else {
@@ -732,6 +740,11 @@ private fun YoloEvaluationComparison(details: org.json.JSONObject) {
             after?.optDouble(key)?.takeIf { it.isFinite() })
     }
     Text("$dataset · $valid/$total ảnh có nhãn hợp lệ", color = muted, style = labType.bodyMedium)
+    val restoration = details.optJSONObject("restorationBackend")?.optString("actual").orEmpty()
+    val downstream = details.optJSONObject("downstreamBackend")?.optString("actual").orEmpty()
+    if (restoration.isNotBlank() && downstream.isNotBlank()) {
+        Text("MIRAGE · $restoration\nYOLO · $downstream", color = muted, style = labType.bodySmall)
+    }
 
     HorizontalDivider(color = line)
     MapTableRow("Chỉ số", "Ảnh gốc", "Đã phục hồi", "Δ (đpt)", header = true)

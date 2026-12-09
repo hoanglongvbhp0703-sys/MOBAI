@@ -43,16 +43,18 @@ interface Invocation : Closeable {
 class RuntimeFactory(private val store: ModelStore, private val cacheDir: File) {
     fun open(
         model: Model, mode: Mode, threads: Int, fallback: Boolean, mirageInput: Size? = null,
+        verifiedYolo: Boolean = false,
     ): RuntimeSession {
         if (mode == Mode.CPU) return cpu(model, mode, threads, null)
         require(mode != Mode.All)
-        if (mode == Mode.GPU && model != Model.Mirage) {
+        val webGpu = model == Model.Mirage ||
+            (verifiedYolo && (model == Model.Detection || model == Model.Segmentation))
+        if (mode == Mode.GPU && !webGpu) {
             throw Unavailable("GPU-only cần execution plan. API Java của delegate chưa xác minh được toàn bộ toán tử.")
         }
         return try {
-            if (model == Model.Mirage) {
-                onnx(model, mode, threads, null, webGpu = true, mirageInput = checkNotNull(mirageInput))
-            } else gpu(model, threads)
+            if (webGpu) onnx(model, mode, threads, null, webGpu = true, mirageInput = mirageInput)
+            else gpu(model, threads)
         } catch (error: Exception) {
             if (mode != Mode.Auto || !fallback) throw Unavailable(error.message ?: "Không khởi tạo được GPU.")
             cpu(model, mode, threads, error.message ?: "Lỗi GPU")
@@ -75,27 +77,30 @@ class RuntimeFactory(private val store: ModelStore, private val cacheDir: File) 
         }
         val options = OrtSession.SessionOptions()
         val profileDirectory = try {
-            if (webGpu) File.createTempFile("mirage-profile-", null, cacheDir).apply {
+            if (webGpu) File.createTempFile("webgpu-profile-", null, cacheDir).apply {
                 check(delete() && mkdir()) { "Không tạo được thư mục profile WebGPU." }
             } else null
         } catch (failure: Throwable) {
             options.close()
             throw failure
         }
+        val hybridCpuNode = if (model == Model.Mirage) "/output/Conv" else "/model.0/conv/Conv"
         val session = try {
             options.setIntraOpNumThreads(threads)
             options.setInterOpNumThreads(1)
             if (profileDirectory != null) {
                 options.enableProfiling(File(profileDirectory, "ort").absolutePath)
-                val size = checkNotNull(mirageInput)
-                options.setSymbolicDimensionValue("height", size.height.toLong())
-                options.setSymbolicDimensionValue("width", size.width.toLong())
+                if (model == Model.Mirage) {
+                    val size = checkNotNull(mirageInput)
+                    options.setSymbolicDimensionValue("height", size.height.toLong())
+                    options.setSymbolicDimensionValue("width", size.width.toLong())
+                }
                 options.setMemoryPatternOptimization(false)
                 if (requested == Mode.GPU) {
                     options.addConfigEntry("session.disable_cpu_ep_fallback", "1")
                     options.addWebGPU(emptyMap())
                 } else {
-                    options.addWebGPU(mapOf("forceCpuNodeNames" to "/output/Conv"))
+                    options.addWebGPU(mapOf("forceCpuNodeNames" to hybridCpuNode))
                 }
             }
             env.createSession(asset.file.absolutePath, options)
@@ -106,7 +111,7 @@ class RuntimeFactory(private val store: ModelStore, private val cacheDir: File) 
                 profileDirectory?.deleteRecursively()
             }
             if (webGpu && failure is OrtException) {
-                throw Unavailable("MIRAGE ${requested.title}: ${failure.message}")
+                throw Unavailable("${model.title} ${requested.title}: ${failure.message}")
             }
             throw failure
         }
@@ -129,7 +134,7 @@ class RuntimeFactory(private val store: ModelStore, private val cacheDir: File) 
                         if (webGpu && backend.actual == Actual.Unverified) {
                             val profile = File(session.endProfiling())
                             backend = try {
-                                mirageExecutionFromProfile(requested, runtime, profile)
+                                webGpuExecutionFromProfile(model, requested, runtime, profile, hybridCpuNode)
                             } finally {
                                 profile.delete()
                             }

@@ -127,6 +127,14 @@ class MirageViewModel(application: Application) : AndroidViewModel(application) 
         selected = if (sample.id in selected) selected - sample.id else selected + sample.id
     }
 
+    val evaluationSamples get() = samples.filter { it.annotation != null }
+
+    fun selectAllEvaluationImages() {
+        if (busy) return
+        selected = evaluationSamples.mapTo(mutableSetOf()) { it.id }
+        outcome = null
+    }
+
     fun clearSelection() { selected = emptySet() }
 
     fun update(settings: Settings) {
@@ -153,7 +161,7 @@ class MirageViewModel(application: Application) : AndroidViewModel(application) 
         outcome = null
     }
 
-    fun start(allGroups: Boolean) = launch("Đang khởi tạo") {
+    fun start() = launch("Đang khởi tạo") {
         val chosen = samples.filter { it.id in selected }
         val currentPage = page
         val state = if (currentPage != Page.Benchmark && settings.mode == Mode.All) settings.copy(mode = Mode.CPU) else settings
@@ -163,7 +171,7 @@ class MirageViewModel(application: Application) : AndroidViewModel(application) 
                 Page.Restore -> research.processRestoration(chosen, state) { progress = it }
                 Page.Yolo -> research.processYolo(chosen, yoloTask, yoloInput, state) { progress = it }
                 Page.Evaluate -> research.evaluation(
-                    if (chosen.isNotEmpty()) chosen else samples.filter { allGroups || it.group == group },
+                    if (chosen.isNotEmpty()) chosen else samples.filter { it.group == group },
                     evaluationModel, state, { progress = it })
                 Page.Benchmark -> research.benchmark(chosen, model, state, { progress = it })
                 else -> null

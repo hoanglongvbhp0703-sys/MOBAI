@@ -10,7 +10,10 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
+
+private const val EVALUATION_RESTORATION_MAX_SIDE = 480
 
 data class Settings(val mode: Mode = Mode.CPU, val threads: Int = 2, val fallback: Boolean = false)
 data class Outcome(val summary: String, val previews: List<Preview> = emptyList(), val records: List<Record> = emptyList())
@@ -19,9 +22,10 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
     private val runtime = RuntimeFactory(models, context.cacheDir)
 
     private suspend fun <T> useSession(
-        model: Model, settings: Settings, mirageInput: Size? = null, block: suspend (RuntimeSession) -> T,
+        model: Model, settings: Settings, mirageInput: Size? = null, verifiedYolo: Boolean = false,
+        block: suspend (RuntimeSession) -> T,
     ): T {
-        val session = runtime.open(model, settings.mode, settings.threads, settings.fallback, mirageInput)
+        val session = runtime.open(model, settings.mode, settings.threads, settings.fallback, mirageInput, verifiedYolo)
         val tryCpu = settings.mode == Mode.Auto && settings.fallback && session.backend.actual != Actual.CPU
         return try {
             session.use { block(it) }
@@ -57,14 +61,44 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
         }
     }
 
-    private suspend fun predictPair(input: Bitmap, restored: Bitmap, task: Model, settings: Settings):
-        Pair<Inference<List<Instance>>, Inference<List<Instance>>> {
-        require(task != Model.Mirage)
+    private suspend fun restoreForEvaluation(
+        bitmap: Bitmap, settings: Settings, progress: (String) -> Unit,
+    ): Inference<Bitmap> {
+        val longest = maxOf(bitmap.width, bitmap.height)
+        if (longest <= EVALUATION_RESTORATION_MAX_SIDE) return restore(bitmap, settings, progress)
+        val scale = EVALUATION_RESTORATION_MAX_SIDE.toDouble() / longest
+        val width = (bitmap.width * scale).roundToInt().coerceAtLeast(1)
+        val height = (bitmap.height * scale).roundToInt().coerceAtLeast(1)
+        val resized = Bitmap.createScaledBitmap(bitmap, width, height, true)
+        try {
+            return restore(resized, settings, progress)
+        } finally {
+            resized.recycle()
+        }
+    }
+
+    private suspend fun predictPair(
+        input: Bitmap, restored: Bitmap, task: Model, settings: Settings, truth: Map<Int, List<Truth>>,
+    ): Pair<Inference<Map<Int, List<EvaluationMatch>>>, Inference<Map<Int, List<EvaluationMatch>>>> {
+        val segmentation = task == Model.Segmentation
+        fun match(output: List<Tensor>, image: Prepared, layout: String): Map<Int, List<EvaluationMatch>> {
+            val predictions = yoloInstanceSequence(output, image, task, layout, maskCategories = truth.keys)
+            return matchDetections(predictions, truth, segmentation)
+        }
         val load = clock()
-        return useSession(task, settings) { session ->
-            val before = infer(session, task, input, elapsed(load)) { output, image, layout -> yoloInstances(output, image, task, layout) }
+        return useSession(task, settings, verifiedYolo = true) { session ->
+            val before = infer(session, task, input, elapsed(load), ::match)
             currentCoroutineContext().ensureActive()
-            val after = infer(session, task, restored, 0.0) { output, image, layout -> yoloInstances(output, image, task, layout) }
+            val after = infer(session, task, restored, 0.0) { output, image, layout ->
+                // Keep the prediction coordinates in the original COCO annotation space.
+                val originalSpace = image.copy(
+                    width = input.width,
+                    height = input.height,
+                    scaleX = image.scaleX * restored.width / input.width,
+                    scaleY = image.scaleY * restored.height / input.height,
+                )
+                match(output, originalSpace, layout)
+            }
             before to after
         }
     }
@@ -200,7 +234,7 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
                 }
                 val input = datasets.open(sample, sample.input)
                 try {
-                    val restored = restore(input, settings) { progress("$prefix · $it") }
+                    val restored = restoreForEvaluation(input, settings) { progress("$prefix · $it") }
                     try {
                         val backend = restored.backend.copy(cpuNodes = null, gpuNodes = null)
                         require(restorationBackend == null || backend == restorationBackend) {
@@ -209,12 +243,17 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
                         restorationBackend = backend
                         currentCoroutineContext().ensureActive()
                         progress("$prefix · Đang chạy ${task.title} trên cả hai ảnh…")
-                        val (before, after) = predictPair(input, restored.result, task, settings)
+                        val truthByClass = truth.groupBy { it.category }
+                            .mapValues { (_, labels) -> labels.sortedBy { it.ignore || it.crowd } }
+                        val (before, after) = predictPair(input, restored.result, task, settings, truthByClass)
                         require(downstreamBackend == null || before.backend == downstreamBackend) {
                             "Backend YOLO thay đổi trong tập. Hãy chọn một cấu hình cố định."
                         }
                         downstreamBackend = before.backend
-                        paired += EvaluatedImage(sample.id, truth, before.result, after.result)
+                        val labels = truthByClass.mapValues { (_, values) ->
+                            values.map { EvaluationLabel(it.ignore, it.crowd) }
+                        }
+                        paired += EvaluatedImage(sample.id, labels, before.result, after.result)
                     } finally {
                         restored.result.recycle()
                     }
@@ -224,13 +263,14 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
             }
             currentCoroutineContext().ensureActive()
             progress("${group.dataset} · Đang tính mAP…")
-            val before = evaluate(paired, segmentation, false)
-            val after = evaluate(paired, segmentation, true)
+            val before = evaluate(paired, restored = false)
+            val after = evaluate(paired, restored = true)
             val details = JSONObject().put("group", group.name).put("task", task.title).put("imagesTotal", members.size)
                 .put("validAnnotationImages", paired.size)
                 .put("images", JSONArray(paired.map { it.id })).put("excluded", excluded)
                 .put("restorationBackend", restorationBackend?.json() ?: JSONObject.NULL)
                 .put("downstreamBackend", downstreamBackend?.json() ?: JSONObject.NULL)
+                .put("restorationMaxSide", EVALUATION_RESTORATION_MAX_SIDE)
                 .put("evaluationConfig", "COCO-style AP101, IoU .50:.05:.95, maxDets=100/category/image, YOLO input=640, score≥0.001, class-aware NMS=0.7")
                 .put("before", before?.json() ?: JSONObject.NULL).put("after", after?.json() ?: JSONObject.NULL)
             val summary = if (before == null || after == null) {

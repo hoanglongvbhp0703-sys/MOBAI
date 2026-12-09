@@ -8,7 +8,7 @@
 - Build bằng `./gradlew :app:assembleDebug`. Android Studio có thể build từ menu **Build APK(s)**. APK nằm tại `app/build/outputs/apk/debug/app-debug.apk`.
 - Trong **Trang chủ**, chọn **Phục hồi ảnh** để chạy MIRAGE hoặc **Chạy YOLO** để phát hiện hay phân đoạn. Chọn ảnh mẫu trong **Bộ dữ liệu** hoặc nhập ảnh từ máy.
 - Trong **Chạy YOLO**, chọn **Ảnh không phục hồi** để xử lý trực tiếp ảnh gốc hoặc **Ảnh phục hồi** để chạy MIRAGE trước. Sau đó chọn **Bounding box** (YOLO11n) hoặc **Instance mask** (YOLO11n-seg). **Lịch sử** cho phép xem lại, lọc, xóa và xuất kết quả.
-- Trong **Đánh giá YOLO**, chọn YOLO11n (bounding box) hoặc YOLO11n-seg (instance mask). Bảng và biểu đồ so sánh mAP@50 và mAP@50:95 trên ảnh gốc và ảnh đã phục hồi. Bảng báo chênh lệch theo điểm phần trăm. Dùng **Benchmark** để đo thời gian theo cấu hình.
+- Trong **Đánh giá YOLO**, bấm **Chọn tất cả 25 ảnh** để lấy toàn bộ tập có nhãn hoặc chọn ảnh riêng. Chọn YOLO11n (bounding box) hoặc YOLO11n-seg (instance mask) và chế độ thực thi. Bảng và biểu đồ so sánh mAP@50 và mAP@50:95 trên ảnh gốc và ảnh đã phục hồi. Bảng báo chênh lệch theo điểm phần trăm và backend thực tế của từng model.
 - Benchmark thực hiện 5 warm-up và 50 lần đo cho mỗi model, ảnh và chế độ thực thi. Thời gian bao gồm suy luận, đồng bộ và đưa output ra bộ nhớ ứng dụng. Kết quả hiển thị trạng thái `Not run` trước khi chạy. Benchmark, parity Android và kiểm chứng evaluator trên điện thoại thuộc giai đoạn xác minh sau.
 
 ### Khi Android Studio đợi thiết bị
@@ -21,15 +21,15 @@
 
 Có 25 cặp từ test split, mỗi nhóm 5 ảnh. Tiêu chí chọn là ảnh có ít nhất một đối tượng dễ nhận biết thuộc danh mục COCO trên ảnh tham chiếu. Danh sách và nguồn của từng ảnh ở `tools/test_selection.json`. [Hướng dẫn test split AdaIR](https://github.com/c-yn/AdaIR/blob/main/INSTALL.md)
 
-| Nhóm | Dataset | Split | Cặp ảnh | Ảnh có nhãn pilot |
+| Nhóm | Dataset | Split | Cặp ảnh | Ảnh có nhãn COCO |
 | --- | --- | --- | ---: | ---: |
-| Noise | BSD68 | test, Gaussian σ=25, seed cố định từng ảnh | 5 | 1 |
+| Noise | BSD68 | test, Gaussian σ=25, seed cố định từng ảnh | 5 | 5 |
 | Rain | Rain100L | test | 5 | 5 |
-| Haze | RESIDE SOTS | test/outdoor | 5 | 0 |
-| Blur | GoPro | test | 5 | 0 |
-| LowLight | LOL-v1 | test/eval15 | 5 | 0 |
+| Haze | RESIDE SOTS | test/outdoor | 5 | 5 |
+| Blur | GoPro | test | 5 | 5 |
+| LowLight | LOL-v1 | test/eval15 | 5 | 5 |
 
-Các nhãn pilot là box và polygon vẽ thủ công trên ảnh sạch. Cần rà soát độc lập trước khi báo cáo kết quả. Ảnh thiếu nhãn vẫn dùng được cho dự đoán và tính PSNR/SSIM trong **Phục hồi ảnh** khi có ảnh sạch. **Đánh giá YOLO** chỉ xử lý tập con có nhãn cho tác vụ đã chọn và dùng cùng tập con cho hai nhánh. Kết quả trả `N/A` nếu tập hợp lệ không có nhãn dương cho tác vụ đã chọn.
+Cả 25 cặp ảnh mẫu có nhãn COCO để đánh giá bounding box và instance mask. Bộ nhãn gồm 6 ảnh pilot và 19 ảnh từ bản nháp đã rà soát trong `tools/annotations/review`. Nhãn bám theo ảnh sạch. Một số vật thể ở xa, bị che khuất hoặc khó nhận diện có thể chưa được gắn nhãn. **Đánh giá YOLO** dùng cùng tập con có nhãn hợp lệ cho hai nhánh và trả `N/A` khi tập con thiếu nhãn dương cho tác vụ đã chọn.
 
 SSIM dùng RGB 8-bit, cửa sổ đều 11×11, biên valid, K1=0,01 và K2=0,03. AP dùng nội suy 101 điểm recall, IoU 0,50–0,95, matching theo lớp, xử lý ignore/crowd và giới hạn 100 dự đoán mỗi lớp/ảnh ở evaluator. Mask polygon được raster hóa theo tâm pixel. Đối chiếu sai số với pycocotools thuộc bước xác minh tiếp theo. [COCO API](https://github.com/cocodataset/cocoapi)
 
@@ -52,7 +52,7 @@ APK dùng checkpoint MIRAGE chính thức do người dùng cung cấp. Model ON
 
 Trong **Phục hồi ảnh**, MIRAGE dùng cùng graph ONNX cho ba chế độ. **GPU-only** tắt CPU fallback ở ONNX Runtime và chỉ báo thành công nếu profile xác nhận các toán tử chạy trên WebGPU. **Hybrid / Auto** giữ tích chập đầu ra trên CPU và chỉ ghi nhận Hybrid khi profile có cả toán tử CPU và WebGPU. JSON của từng lượt phục hồi hoặc benchmark ghi số toán tử theo backend. Thiết bị cần hỗ trợ WebGPU qua Vulkan. Nếu Hybrid không khả dụng, tùy chọn **Dùng CPU khi Auto gặp lỗi** cho phép chạy lại bằng CPU. [ONNX Runtime WebGPU](https://onnxruntime.ai/docs/execution-providers/WebGPU-ExecutionProvider.html)
 
-YOLO tiếp tục dùng LiteRT GPU delegate cho **Hybrid / Auto** và có trạng thái `Unverified` khi chưa xác minh được phân bổ toán tử. **GPU-only** của YOLO trả `Unsupported`. [LiteRT GPU](https://developers.google.com/edge/litert/performance/gpu)
+Trong **Đánh giá YOLO**, cả hai model dùng cùng graph ONNX ở chế độ CPU, GPU-only và Hybrid. CPU dùng ONNX Runtime trên CPU. GPU-only và Hybrid dùng WebGPU có profile, với phép tích chập đầu tiên của YOLO chạy trên CPU ở chế độ Hybrid. Cùng một phiên YOLO xử lý ảnh gốc và ảnh đã phục hồi. Riêng khi đánh giá, MIRAGE giữ tỷ lệ ảnh và giới hạn cạnh dài ở 480 px cho cả ba chế độ. Box và mask của YOLO được quy đổi về tọa độ ảnh gốc để so với nhãn COCO. Các màn hình **Chạy YOLO** và **Benchmark** vẫn dùng LiteRT GPU delegate cho YOLO ở chế độ **Hybrid / Auto**, với trạng thái `Unverified`. GPU-only của YOLO trong hai màn hình này trả `Unsupported`. [LiteRT GPU](https://developers.google.com/edge/litert/performance/gpu)
 
 ### Tái tạo model
 

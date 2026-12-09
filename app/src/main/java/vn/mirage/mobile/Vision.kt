@@ -133,7 +133,12 @@ fun yoloClassification(outputs: List<Tensor>, labels: List<String>): List<Classi
 
 private data class Candidate(val category: Int, val score: Float, val box: Box, val index: Int)
 
-fun yoloInstances(outputs: List<Tensor>, image: Prepared, model: Model, layout: String): List<Instance> {
+fun yoloInstances(outputs: List<Tensor>, image: Prepared, model: Model, layout: String): List<Instance> =
+    yoloInstanceSequence(outputs, image, model, layout).toList()
+
+internal fun yoloInstanceSequence(
+    outputs: List<Tensor>, image: Prepared, model: Model, layout: String, maskCategories: Set<Int>? = null,
+): Sequence<Instance> {
     val seg = model == Model.Segmentation
     val channels = if (seg) 116 else 84
     val prediction = outputs.single { it.shape.size == 3 }
@@ -177,13 +182,13 @@ fun yoloInstances(outputs: List<Tensor>, image: Prepared, model: Model, layout: 
         require(proto.shape.contentEquals(intArrayOf(1, 32, MASK_SIDE, MASK_SIDE)) ||
             proto.shape.contentEquals(intArrayOf(1, MASK_SIDE, MASK_SIDE, 32))) { "Đầu ra prototype YOLO không phù hợp." }
     }
-    return selected.mapNotNull { candidate ->
+    return selected.asSequence().mapNotNull { candidate ->
         val raw = candidate.box
         fun x(value: Float) = ((value - image.left) / image.scaleX).coerceIn(0f, image.width.toFloat())
         fun y(value: Float) = ((value - image.top) / image.scaleY).coerceIn(0f, image.height.toFloat())
         val box = Box(x(raw.left), y(raw.top), x(raw.right), y(raw.bottom))
         if (box.area <= 0f) return@mapNotNull null
-        val mask = proto?.let {
+        val mask = proto?.takeIf { maskCategories == null || candidate.category in maskCategories }?.let {
             decodeMask(it, FloatArray(32) { c -> value(84 + c, candidate.index) }, raw, box, image)
         }
         Instance(candidate.category, candidate.score, box, mask)

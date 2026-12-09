@@ -1,0 +1,88 @@
+{
+  "info": {
+    "description": "Manual polygon annotations from clean references",
+    "review_status": "revised_draft",
+    "priority_review": false,
+    "review_note": "Giữ xe tiền cảnh. Chi tiết tối trên vỉa hè chưa đủ rõ để xác nhận lớp."
+  },
+  "images": [
+    {
+      "id": 14,
+      "width": 550,
+      "height": 413,
+      "file_name": "SOTS/outdoor/gt/0011.png",
+      "sample_id": "0011_0.95_0.16",
+      "group": "Haze",
+      "source": "https://huggingface.co/datasets/desonglll/reside-SOTS"
+    }
+  ],
+  "annotations": [
+    {
+      "id": 70,
+      "image_id": 14,
+      "category_id": 3,
+      "iscrowd": 0,
+      "bbox": [
+        0.0,
+        214.24,
+        261.25,
+        192.31
+      ],
+      "segmentation": [
+        [
+          0.0,
+          214.24,
+          27.5,
+          215.53,
+          59.58,
+          224.57,
+          93.96,
+          237.47,
+          120.31,
+          242.64,
+          127.19,
+          236.18,
+          139.79,
+          237.47,
+          139.79,
+          252.96,
+          170.73,
+          258.12,
+          197.08,
+          262.0,
+          231.46,
+          278.77,
+          250.94,
+          294.26,
+          261.25,
+          308.46,
+          257.81,
+          338.14,
+          246.35,
+          342.02,
+          233.75,
+          352.34,
+          213.12,
+          358.79,
+          193.65,
+          394.93,
+          160.42,
+          406.55,
+          134.06,
+          391.06,
+          114.58,
+          363.96,
+          0.0,
+          365.25
+        ]
+      ],
+      "area": 32405.38
+    }
+  ],
+  "categories": [
+    {
+      "id": 3,
+      "name": "car"
+    }
+  ]
+}
