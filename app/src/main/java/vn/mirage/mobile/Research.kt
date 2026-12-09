@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.PowerManager
+import android.util.Size
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -15,15 +16,17 @@ data class Settings(val mode: Mode = Mode.CPU, val threads: Int = 2, val fallbac
 data class Outcome(val summary: String, val previews: List<Preview> = emptyList(), val records: List<Record> = emptyList())
 
 class Research(private val context: Context, val datasets: DatasetStore, val results: ResultStore, private val models: ModelStore) {
-    private val runtime = RuntimeFactory(models)
+    private val runtime = RuntimeFactory(models, context.cacheDir)
 
-    private suspend fun <T> useSession(model: Model, settings: Settings, block: suspend (RuntimeSession) -> T): T {
-        val session = runtime.open(model, settings.mode, settings.threads, settings.fallback)
-        val gpu = session.backend.actual == Actual.Unverified
+    private suspend fun <T> useSession(
+        model: Model, settings: Settings, mirageInput: Size? = null, block: suspend (RuntimeSession) -> T,
+    ): T {
+        val session = runtime.open(model, settings.mode, settings.threads, settings.fallback, mirageInput)
+        val tryCpu = settings.mode == Mode.Auto && settings.fallback && session.backend.actual != Actual.CPU
         return try {
             session.use { block(it) }
         } catch (error: Exception) {
-            if (error is CancellationException || !gpu || !settings.fallback) throw error
+            if (error is CancellationException || !tryCpu) throw error
             runtime.cpu(model, settings.mode, settings.threads, error.message ?: "Lỗi thực thi GPU").use { block(it) }
         }
     }
@@ -46,8 +49,10 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
     private suspend fun restore(bitmap: Bitmap, settings: Settings, progress: (String) -> Unit): Inference<Bitmap> {
         progress("Đang nạp MIRAGE…")
         val load = clock()
-        return useSession(Model.Mirage, settings) { session ->
-            progress("Đang phục hồi ảnh trên ${session.backend.actual.title}…")
+        return useSession(Model.Mirage, settings, miragePaddedSize(bitmap)) { session ->
+            val backend = session.backend
+            val label = if (backend.actual == Actual.Unverified) backend.requested.title else backend.actual.title
+            progress("Đang phục hồi ảnh trên $label…")
             infer(session, Model.Mirage, bitmap, elapsed(load), ::restoredBitmap)
         }
     }
@@ -197,10 +202,11 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
                 try {
                     val restored = restore(input, settings) { progress("$prefix · $it") }
                     try {
-                        require(restorationBackend == null || restored.backend == restorationBackend) {
+                        val backend = restored.backend.copy(cpuNodes = null, gpuNodes = null)
+                        require(restorationBackend == null || backend == restorationBackend) {
                             "Backend MIRAGE thay đổi trong tập. Hãy chọn một cấu hình cố định."
                         }
-                        restorationBackend = restored.backend
+                        restorationBackend = backend
                         currentCoroutineContext().ensureActive()
                         progress("$prefix · Đang chạy ${task.title} trên cả hai ảnh…")
                         val (before, after) = predictPair(input, restored.result, task, settings)
@@ -256,6 +262,7 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
                     records += entry
                     val data = entry.data.getJSONObject("details")
                     if (settings.mode != Mode.All && mode != Mode.CPU && settings.fallback &&
+                        (mode == Mode.Auto || model != Model.Mirage) &&
                         data.optString("status") in listOf("Unsupported", "Failed")) {
                         currentCoroutineContext().ensureActive()
                         val reason = data.optString("failure", "Cấu hình GPU không hoàn tất")
@@ -286,8 +293,12 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
         val start = clock()
         try {
             // Benchmark never retries a configuration after warm-up or measurement starts.
-            val attempt = if (fallbackReason == null) runtime.open(model, settings.mode, settings.threads, false)
-                else runtime.cpu(model, settings.mode, settings.threads, fallbackReason)
+            val attempt = if (fallbackReason == null) {
+                val mirageInput = if (model == Model.Mirage) miragePaddedSize(bitmap) else null
+                runtime.open(model, settings.mode, settings.threads, false, mirageInput)
+            } else {
+                runtime.cpu(model, settings.mode, settings.threads, fallbackReason)
+            }
             attempt.use { session ->
                 backend = session.backend
                 metadata.put("modelSha256", session.modelHash).put("loadMs", elapsed(start))
@@ -300,6 +311,7 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
                     repeat(5) {
                         currentCoroutineContext().ensureActive()
                         invocation.run()
+                        backend = session.backend
                         warmup++
                         progress("${sample.id} · ${settings.mode.title} · Warm-up $warmup/5 · Đo 0/50")
                     }
@@ -333,7 +345,8 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
             status = "Failed"
             failure = "Không đủ bộ nhớ."
         }
-        val execution = backend ?: Backend(settings.mode, Actual.Unsupported, "—", failure)
+        val execution = backend?.takeUnless { status == "Unsupported" && it.actual == Actual.Unverified }
+            ?: Backend(settings.mode, Actual.Unsupported, "—", failure)
         metadata.put("speedup", JSONObject.NULL)
             .put("speedupStatus", "N/A: chưa có cặp CPU/GPU hoặc CPU/Hybrid được xác minh.")
         metadata.put("backend", execution.json()).put("status", status).put("failure", failure ?: JSONObject.NULL)

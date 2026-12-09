@@ -38,12 +38,21 @@ data class Sample(
 data class ModelAsset(val file: File, val manifest: JSONObject)
 
 enum class Actual(val title: String) {
-    CPU("CPU-only"), Unverified("Unverified"), Unsupported("Unsupported")
+    CPU("CPU-only"), GPU("GPU-only"), Hybrid("Hybrid CPU/GPU"),
+    Unverified("Unverified"), Unsupported("Unsupported")
 }
 
-data class Backend(val requested: Mode, val actual: Actual, val runtime: String, val reason: String? = null) {
+data class Backend(
+    val requested: Mode,
+    val actual: Actual,
+    val runtime: String,
+    val reason: String? = null,
+    val cpuNodes: Int? = null,
+    val gpuNodes: Int? = null,
+) {
     fun json() = JSONObject().put("requested", requested.title).put("actual", actual.title)
         .put("runtime", runtime).put("reason", reason ?: JSONObject.NULL)
+        .put("cpuNodes", cpuNodes).put("gpuNodes", gpuNodes)
 }
 
 class Unavailable(message: String) : Exception(message)

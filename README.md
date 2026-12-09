@@ -41,16 +41,18 @@ python tools/prepare_dataset.py tools/test_selection.json --source-root /path/to
 
 ## Model và backend
 
-| Model | CPU | Auto GPU delegate |
+| Model | CPU | GPU hoặc Hybrid / Auto |
 | --- | --- | --- |
-| MIRAGE Small 5-degradation | ONNX FP32, NCHW, padding phản chiếu bội số 8 rồi crop | Chưa có bản LiteRT tương thích. Converter lỗi shape ở graph động và tĩnh. |
+| MIRAGE Small 5-degradation | ONNX FP32, NCHW, padding phản chiếu bội số 8 rồi crop | Cùng model ONNX qua WebGPU (Vulkan trên Android). |
 | YOLO11n Detection | ONNX FP32 640×640 | LiteRT FP32 640×640 |
 | YOLO11n Segmentation | ONNX FP32 640×640 | LiteRT FP32 640×640 |
 | YOLO11n Classification | ONNX FP32 224×224, ImageNet-1K | CPU-only |
 
 APK dùng checkpoint MIRAGE chính thức do người dùng cung cấp. Model ONNX giữ các trọng số inference và giữ dynamic depthwise convolution, dùng số nhóm kênh cố định theo hợp đồng batch 1 để giảm số toán tử khi xuất ONNX. Script dùng tải trọng số nghiêm ngặt và đối chiếu với output của mạng gốc trước khi export. SHA-256 của checkpoint và mỗi model mobile nằm cạnh model trong manifest. [Checkpoint chính thức](https://drive.google.com/file/d/13C-eso1XB5VlTUCmubzrEAB4b_aSsHzb/view) · [Mã MIRAGE](https://github.com/Amazingren/MIRAGE/tree/926dc83646272a0d99b36f4bff496985ab064795)
 
-ONNX Runtime chạy đường CPU. LiteRT Java kiểm tra khả năng khởi tạo GPU delegate nhưng API này chưa cung cấp execution plan để xác minh toàn GPU hoặc phần CPU/GPU. Kết quả delegate có trạng thái `Unverified`, yêu cầu GPU-only có trạng thái `Unsupported` và speedup hiện là `N/A`. CPU fallback được lưu thành cấu hình riêng nếu được bật. [LiteRT GPU](https://developers.google.com/edge/litert/performance/gpu)
+Trong **Phục hồi ảnh**, MIRAGE dùng cùng graph ONNX cho ba chế độ. **GPU-only** tắt CPU fallback ở ONNX Runtime và chỉ báo thành công nếu profile xác nhận các toán tử chạy trên WebGPU. **Hybrid / Auto** giữ tích chập đầu ra trên CPU và chỉ ghi nhận Hybrid khi profile có cả toán tử CPU và WebGPU. JSON của từng lượt phục hồi hoặc benchmark ghi số toán tử theo backend. Thiết bị cần hỗ trợ WebGPU qua Vulkan. Nếu Hybrid không khả dụng, tùy chọn **Dùng CPU khi Auto gặp lỗi** cho phép chạy lại bằng CPU. [ONNX Runtime WebGPU](https://onnxruntime.ai/docs/execution-providers/WebGPU-ExecutionProvider.html)
+
+YOLO tiếp tục dùng LiteRT GPU delegate cho **Hybrid / Auto** và có trạng thái `Unverified` khi chưa xác minh được phân bổ toán tử. **GPU-only** của YOLO trả `Unsupported`. [LiteRT GPU](https://developers.google.com/edge/litert/performance/gpu)
 
 ### Tái tạo model
 

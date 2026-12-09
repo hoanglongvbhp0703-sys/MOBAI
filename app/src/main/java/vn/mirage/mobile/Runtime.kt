@@ -2,9 +2,13 @@ package vn.mirage.mobile
 
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OrtException
+import ai.onnxruntime.OrtProvider
 import ai.onnxruntime.OrtSession
+import android.util.Size
 import android.os.SystemClock
 import java.io.Closeable
+import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -36,34 +40,80 @@ interface Invocation : Closeable {
     fun run(): List<Tensor>
 }
 
-class RuntimeFactory(private val store: ModelStore) {
-    fun open(model: Model, mode: Mode, threads: Int, fallback: Boolean): RuntimeSession {
+class RuntimeFactory(private val store: ModelStore, private val cacheDir: File) {
+    fun open(
+        model: Model, mode: Mode, threads: Int, fallback: Boolean, mirageInput: Size? = null,
+    ): RuntimeSession {
         if (mode == Mode.CPU) return cpu(model, mode, threads, null)
         require(mode != Mode.All)
-        if (mode == Mode.GPU) {
+        if (mode == Mode.GPU && model != Model.Mirage) {
             throw Unavailable("GPU-only cần execution plan. API Java của delegate chưa xác minh được toàn bộ toán tử.")
         }
         return try {
-            gpu(model, threads)
+            if (model == Model.Mirage) {
+                onnx(model, mode, threads, null, webGpu = true, mirageInput = checkNotNull(mirageInput))
+            } else gpu(model, threads)
         } catch (error: Exception) {
-            if (!fallback) throw Unavailable(error.message ?: "Không khởi tạo được GPU delegate.")
-            cpu(model, mode, threads, error.message ?: "Lỗi GPU delegate")
+            if (mode != Mode.Auto || !fallback) throw Unavailable(error.message ?: "Không khởi tạo được GPU.")
+            cpu(model, mode, threads, error.message ?: "Lỗi GPU")
         } catch (error: LinkageError) {
-            if (!fallback) throw Unavailable(error.message ?: "Thiếu thư viện GPU.")
+            if (mode != Mode.Auto || !fallback) throw Unavailable(error.message ?: "Thiếu thư viện GPU.")
             cpu(model, mode, threads, error.message ?: "Thiếu thư viện GPU")
         }
     }
 
-    fun cpu(model: Model, requested: Mode, threads: Int, reason: String?): RuntimeSession {
+    fun cpu(model: Model, requested: Mode, threads: Int, reason: String?): RuntimeSession =
+        onnx(model, requested, threads, reason, webGpu = false)
+
+    private fun onnx(
+        model: Model, requested: Mode, threads: Int, reason: String?, webGpu: Boolean, mirageInput: Size? = null,
+    ): RuntimeSession {
         val asset = store.get(model, false)
         val env = OrtEnvironment.getEnvironment()
-        val session = OrtSession.SessionOptions().use {
-            it.setIntraOpNumThreads(threads)
-            it.setInterOpNumThreads(1)
-            env.createSession(asset.file.absolutePath, it)
+        if (webGpu && OrtProvider.WEBGPU !in OrtEnvironment.getAvailableProviders()) {
+            throw Unavailable("ONNX Runtime trên thiết bị không có WebGPU.")
+        }
+        val options = OrtSession.SessionOptions()
+        val profileDirectory = try {
+            if (webGpu) File.createTempFile("mirage-profile-", null, cacheDir).apply {
+                check(delete() && mkdir()) { "Không tạo được thư mục profile WebGPU." }
+            } else null
+        } catch (failure: Throwable) {
+            options.close()
+            throw failure
+        }
+        val session = try {
+            options.setIntraOpNumThreads(threads)
+            options.setInterOpNumThreads(1)
+            if (profileDirectory != null) {
+                options.enableProfiling(File(profileDirectory, "ort").absolutePath)
+                val size = checkNotNull(mirageInput)
+                options.setSymbolicDimensionValue("height", size.height.toLong())
+                options.setSymbolicDimensionValue("width", size.width.toLong())
+                options.setMemoryPatternOptimization(false)
+                if (requested == Mode.GPU) {
+                    options.addConfigEntry("session.disable_cpu_ep_fallback", "1")
+                    options.addWebGPU(emptyMap())
+                } else {
+                    options.addWebGPU(mapOf("forceCpuNodeNames" to "/output/Conv"))
+                }
+            }
+            env.createSession(asset.file.absolutePath, options)
+        } catch (failure: Throwable) {
+            try {
+                options.close()
+            } finally {
+                profileDirectory?.deleteRecursively()
+            }
+            if (webGpu && failure is OrtException) {
+                throw Unavailable("MIRAGE ${requested.title}: ${failure.message}")
+            }
+            throw failure
         }
         return object : RuntimeSession {
-            override val backend = Backend(requested, Actual.CPU, "ONNX Runtime ${env.version}", reason)
+            private val runtime = "ONNX Runtime ${env.version}" + if (webGpu) " WebGPU" else ""
+            override var backend = Backend(requested, if (webGpu) Actual.Unverified else Actual.CPU, runtime, reason)
+                private set
             override val inputLayout = "NCHW"
             override val outputLayout = "NCHW"
             override val modelHash = asset.manifest.getString("sha256")
@@ -76,6 +126,14 @@ class RuntimeFactory(private val store: ModelStore) {
                 val values = mapOf(session.inputNames.single() to tensor)
                 return object : Invocation {
                     override fun run() = session.run(values).use { result ->
+                        if (webGpu && backend.actual == Actual.Unverified) {
+                            val profile = File(session.endProfiling())
+                            backend = try {
+                                mirageExecutionFromProfile(requested, runtime, profile)
+                            } finally {
+                                profile.delete()
+                            }
+                        }
                         result.map { entry ->
                             val output = entry.value as OnnxTensor
                             val data: FloatBuffer = output.floatBuffer
@@ -86,7 +144,17 @@ class RuntimeFactory(private val store: ModelStore) {
                 }
             }
 
-            override fun close() = session.close()
+            override fun close() {
+                try {
+                    session.close()
+                } finally {
+                    try {
+                        options.close()
+                    } finally {
+                        profileDirectory?.deleteRecursively()
+                    }
+                }
+            }
         }
     }
 

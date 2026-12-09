@@ -1,6 +1,7 @@
 package vn.mirage.mobile
 
 import android.graphics.Bitmap
+import android.util.Size
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -39,12 +40,16 @@ private fun rgbTensor(pixels: IntArray, width: Int, height: Int, layout: String)
     return Tensor(shape, values)
 }
 
+internal fun miragePaddedSize(bitmap: Bitmap): Size =
+    Size((bitmap.width + 7) / 8 * 8, (bitmap.height + 7) / 8 * 8)
+
 fun prepareImage(bitmap: Bitmap, model: Model, layout: String): Prepared {
     val width = bitmap.width
     val height = bitmap.height
     if (model == Model.Mirage) {
-        val paddedWidth = (width + 7) / 8 * 8
-        val paddedHeight = (height + 7) / 8 * 8
+        val paddedSize = miragePaddedSize(bitmap)
+        val paddedWidth = paddedSize.width
+        val paddedHeight = paddedSize.height
         val source = pixels(bitmap)
         fun reflect(index: Int, size: Int): Int {
             if (size == 1) return 0

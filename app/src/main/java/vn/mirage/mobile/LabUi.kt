@@ -814,7 +814,7 @@ private fun DeviceInfo() {
             "CPU" to "${Runtime.getRuntime().availableProcessors()} lõi",
             "RAM" to "${fmt(ram)} GiB",
             "Nhiệt độ" to "Thermal status ${power.currentThermalStatus}",
-            "Runtime" to "ONNX Runtime 1.20 · LiteRT 2.17",
+            "Runtime" to "ONNX Runtime 1.24.3 · LiteRT 2.17",
         ).forEach { (key, value) ->
             HorizontalDivider(color = line)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
