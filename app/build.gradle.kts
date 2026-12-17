@@ -10,6 +10,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "vn.mirage.mobile"
+        testInstrumentationRunner = "vn.mirage.mobile.CourseworkRunner"
         minSdk = 29
         targetSdk = 34
         versionCode = 1
