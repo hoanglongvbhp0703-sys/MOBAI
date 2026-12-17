@@ -1,0 +1,19 @@
+NHÓM 24 • MIRAGE MOBILE
+Nguyễn Trung Kiên, Nguyễn Hoàng Long, Hàn Kim Trường
+
+Cài MIRAGE-Mobile.apk trên Android 10 trở lên với hệ điều hành ARM64. Ứng dụng chạy ngoại tuyến. Các mô hình và 25 cặp ảnh có nhãn nằm sẵn trong app. Thư mục Test_Images chứa ảnh đầu vào để thử thêm bằng chức năng nhập ảnh.
+
+1. Phục hồi ảnh
+Chọn ảnh → chọn một ảnh mẫu BSD68 hoặc nhập ảnh → Dùng ảnh → CPU-only → Phục hồi ảnh. So sánh Đầu vào, Đã phục hồi và Ảnh sạch nếu có. MIRAGE Small chia ảnh thành mảnh 256×256 và ghép về kích thước gốc. Trên máy ít RAM, thử một ảnh nhỏ trước.
+
+2. Chạy YOLO
+Chọn ảnh gốc hoặc ảnh phục hồi, rồi chọn Bounding box để phát hiện hoặc Instance mask để phân đoạn. Chạy từng tác vụ độc lập.
+
+3. Đánh giá YOLO
+Chọn Đánh giá YOLO → Chọn tất cả 25 ảnh → Bounding box → CPU-only → Chạy đánh giá. Lặp lại với Instance mask. Dùng ảnh mẫu có nhãn COCO. Đọc bảng và biểu đồ theo từng nhóm. Δ dương nghĩa là mAP tăng sau phục hồi. Đơn vị Δ là điểm phần trăm. Các ảnh tự nhập không có nhãn sẽ không dùng để tính mAP.
+
+4. Đo tốc độ MIRAGE
+Mở Benchmark → chọn MIRAGE Small → chọn đúng một ảnh BSD68-101087 → All supported modes → Run Benchmark. Giữ app ở màn hình trước. Mỗi chế độ chạy 5 lần làm nóng và 50 lần đo trên cùng một mảnh 256×256. Mean là thời gian trung bình tính bằng ms cho một mảnh. Chỉ so sánh các dòng Complete 5/5 + 50/50. Nếu GPU hoặc Hybrid báo Unsupported, xem lý do trong chi tiết và dùng CPU-only.
+
+5. Xem lại
+Mở Lịch sử để xem và xuất JSON, CSV hoặc PNG khi có. Mã nguồn có README.md kèm cách build và kiểm thử.
