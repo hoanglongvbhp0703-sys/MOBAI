@@ -438,6 +438,9 @@ private fun BenchmarkForm(vm: MirageViewModel, wide: Boolean) {
             HorizontalDivider(color = line)
             BenchmarkModes(vm)
         }
+        if (vm.model == Model.Mirage) {
+            Text("Mỗi lượt đo dùng mảnh 256×256 ở góc trên bên trái của ảnh.", style = labType.bodySmall)
+        }
         Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             BenchmarkCount("Warm-up", "5", Modifier.weight(1f))
             BenchmarkCount("Measured runs", "50", Modifier.weight(1f))
