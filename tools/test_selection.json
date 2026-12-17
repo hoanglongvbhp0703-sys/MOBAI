@@ -6,9 +6,9 @@
     "clean": "BSD68/CBSD68/original/101087.jpg",
     "split": "test",
     "seed": 20261208,
-    "annotation": "annotations/review/Noise-101087.json",
+    "annotation": "annotations/Noise-101087.json",
     "cocoImageId": 1,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Noise",
@@ -17,9 +17,9 @@
     "clean": "BSD68/CBSD68/original/103070.jpg",
     "split": "test",
     "seed": 20261209,
-    "annotation": "annotations/review/Noise-103070.json",
+    "annotation": "annotations/Noise-103070.json",
     "cocoImageId": 2,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Noise",
@@ -39,9 +39,9 @@
     "clean": "BSD68/CBSD68/original/145086.jpg",
     "split": "test",
     "seed": 20261211,
-    "annotation": "annotations/review/Noise-145086.json",
+    "annotation": "annotations/Noise-145086.json",
     "cocoImageId": 4,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Noise",
@@ -50,9 +50,9 @@
     "clean": "BSD68/CBSD68/original/157055.jpg",
     "split": "test",
     "seed": 20261212,
-    "annotation": "annotations/review/Noise-157055.json",
+    "annotation": "annotations/Noise-157055.json",
     "cocoImageId": 5,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Rain",
@@ -116,9 +116,9 @@
     "clean": "SOTS/outdoor/gt/0007.png",
     "split": "test/outdoor",
     "input": "SOTS/outdoor/hazy/0007_0.9_0.16.jpg",
-    "annotation": "annotations/review/Haze-0007_0.9_0.16.json",
+    "annotation": "annotations/Haze-0007_0.9_0.16.json",
     "cocoImageId": 11,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Haze",
@@ -127,9 +127,9 @@
     "clean": "SOTS/outdoor/gt/0009.png",
     "split": "test/outdoor",
     "input": "SOTS/outdoor/hazy/0009_0.8_0.16.jpg",
-    "annotation": "annotations/review/Haze-0009_0.8_0.16.json",
+    "annotation": "annotations/Haze-0009_0.8_0.16.json",
     "cocoImageId": 12,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Haze",
@@ -138,9 +138,9 @@
     "clean": "SOTS/outdoor/gt/0010.png",
     "split": "test/outdoor",
     "input": "SOTS/outdoor/hazy/0010_0.95_0.16.jpg",
-    "annotation": "annotations/review/Haze-0010_0.95_0.16.json",
+    "annotation": "annotations/Haze-0010_0.95_0.16.json",
     "cocoImageId": 13,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Haze",
@@ -149,9 +149,9 @@
     "clean": "SOTS/outdoor/gt/0011.png",
     "split": "test/outdoor",
     "input": "SOTS/outdoor/hazy/0011_0.95_0.16.jpg",
-    "annotation": "annotations/review/Haze-0011_0.95_0.16.json",
+    "annotation": "annotations/Haze-0011_0.95_0.16.json",
     "cocoImageId": 14,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Haze",
@@ -160,9 +160,9 @@
     "clean": "SOTS/outdoor/gt/0014.png",
     "split": "test/outdoor",
     "input": "SOTS/outdoor/hazy/0014_0.8_0.12.jpg",
-    "annotation": "annotations/review/Haze-0014_0.8_0.12.json",
+    "annotation": "annotations/Haze-0014_0.8_0.12.json",
     "cocoImageId": 15,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Blur",
@@ -171,9 +171,9 @@
     "clean": "test/GOPR0384_11_00/sharp/000001.png",
     "split": "test",
     "input": "test/GOPR0384_11_00/blur/000001.png",
-    "annotation": "annotations/review/Blur-GOPR0384_11_00_000001.json",
+    "annotation": "annotations/Blur-GOPR0384_11_00_000001.json",
     "cocoImageId": 16,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Blur",
@@ -182,9 +182,9 @@
     "clean": "test/GOPR0384_11_05/sharp/004001.png",
     "split": "test",
     "input": "test/GOPR0384_11_05/blur/004001.png",
-    "annotation": "annotations/review/Blur-GOPR0384_11_05_004001.json",
+    "annotation": "annotations/Blur-GOPR0384_11_05_004001.json",
     "cocoImageId": 17,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Blur",
@@ -193,9 +193,9 @@
     "clean": "test/GOPR0385_11_01/sharp/003011.png",
     "split": "test",
     "input": "test/GOPR0385_11_01/blur/003011.png",
-    "annotation": "annotations/review/Blur-GOPR0385_11_01_003011.json",
+    "annotation": "annotations/Blur-GOPR0385_11_01_003011.json",
     "cocoImageId": 18,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Blur",
@@ -204,9 +204,9 @@
     "clean": "test/GOPR0410_11_00/sharp/000101.png",
     "split": "test",
     "input": "test/GOPR0410_11_00/blur/000101.png",
-    "annotation": "annotations/review/Blur-GOPR0410_11_00_000101.json",
+    "annotation": "annotations/Blur-GOPR0410_11_00_000101.json",
     "cocoImageId": 19,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "Blur",
@@ -215,9 +215,9 @@
     "clean": "test/GOPR0854_11_00/sharp/000001.png",
     "split": "test",
     "input": "test/GOPR0854_11_00/blur/000001.png",
-    "annotation": "annotations/review/Blur-GOPR0854_11_00_000001.json",
+    "annotation": "annotations/Blur-GOPR0854_11_00_000001.json",
     "cocoImageId": 20,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "LowLight",
@@ -226,9 +226,9 @@
     "clean": "eval15/high/22.png",
     "split": "test/eval15",
     "input": "eval15/low/22.png",
-    "annotation": "annotations/review/LowLight-22.json",
+    "annotation": "annotations/LowLight-22.json",
     "cocoImageId": 21,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "LowLight",
@@ -237,9 +237,9 @@
     "clean": "eval15/high/79.png",
     "split": "test/eval15",
     "input": "eval15/low/79.png",
-    "annotation": "annotations/review/LowLight-79.json",
+    "annotation": "annotations/LowLight-79.json",
     "cocoImageId": 22,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "LowLight",
@@ -248,9 +248,9 @@
     "clean": "eval15/high/665.png",
     "split": "test/eval15",
     "input": "eval15/low/665.png",
-    "annotation": "annotations/review/LowLight-665.json",
+    "annotation": "annotations/LowLight-665.json",
     "cocoImageId": 23,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "LowLight",
@@ -259,9 +259,9 @@
     "clean": "eval15/high/493.png",
     "split": "test/eval15",
     "input": "eval15/low/493.png",
-    "annotation": "annotations/review/LowLight-493.json",
+    "annotation": "annotations/LowLight-493.json",
     "cocoImageId": 24,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   },
   {
     "group": "LowLight",
@@ -270,8 +270,8 @@
     "clean": "eval15/high/547.png",
     "split": "test/eval15",
     "input": "eval15/low/547.png",
-    "annotation": "annotations/review/LowLight-547.json",
+    "annotation": "annotations/LowLight-547.json",
     "cocoImageId": 25,
-    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations/review)"
+    "annotationSource": "Manual labels from clean reference, revised draft (tools/annotations)"
   }
 ]

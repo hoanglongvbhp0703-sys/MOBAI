@@ -14,7 +14,7 @@
       "group": "Noise",
       "source": "https://github.com/clausmichele/CBSD68-dataset/tree/master/CBSD68/original",
       "review_note": "Tay và chân đã đối chiếu. Rìa bàn tay và ngón chân nhỏ vẫn vẽ xấp xỉ.",
-      "annotation_file": "Noise-101087.json",
+      "annotation_file": "../Noise-101087.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -27,7 +27,7 @@
       "group": "Noise",
       "source": "https://github.com/clausmichele/CBSD68-dataset/tree/master/CBSD68/original",
       "review_note": "Giữ hai mask chim riêng. Phần vật thể khuất giữa hai chim chưa thể xác định chắc.",
-      "annotation_file": "Noise-103070.json",
+      "annotation_file": "../Noise-103070.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -40,7 +40,7 @@
       "group": "Noise",
       "source": "https://github.com/clausmichele/CBSD68-dataset/tree/master/CBSD68/original",
       "review_note": "Chỉnh silhouette ngựa và người cưỡi. Nhóm người nhỏ ở xa vẫn cần đối chiếu.",
-      "annotation_file": "Noise-145086.json",
+      "annotation_file": "../Noise-145086.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -53,7 +53,7 @@
       "group": "Noise",
       "source": "https://github.com/clausmichele/CBSD68-dataset/tree/master/CBSD68/original",
       "review_note": "Giữ hai người và hai ly. Viền ly trong suốt có độ bất định.",
-      "annotation_file": "Noise-157055.json",
+      "annotation_file": "../Noise-157055.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -66,7 +66,7 @@
       "group": "Haze",
       "source": "https://huggingface.co/datasets/desonglll/reside-SOTS",
       "review_note": "Bổ sung xe rõ ở rìa trái và phía sau. Người khuất xa còn khó xác nhận.",
-      "annotation_file": "Haze-0007_0.9_0.16.json",
+      "annotation_file": "../Haze-0007_0.9_0.16.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -79,7 +79,7 @@
       "group": "Haze",
       "source": "https://huggingface.co/datasets/desonglll/reside-SOTS",
       "review_note": "Chỉnh mask người trong cửa và phần chân đứt đoạn của người tiền cảnh. Người xa vẫn cần đối chiếu.",
-      "annotation_file": "Haze-0009_0.8_0.16.json",
+      "annotation_file": "../Haze-0009_0.8_0.16.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -92,7 +92,7 @@
       "group": "Haze",
       "source": "https://huggingface.co/datasets/desonglll/reside-SOTS",
       "review_note": "Tách người ở bàn sau, thêm xe và vẽ lại tô. Vùng chồng lấn quanh bàn cần soát lần cuối.",
-      "annotation_file": "Haze-0010_0.95_0.16.json",
+      "annotation_file": "../Haze-0010_0.95_0.16.json",
       "review_status": "revised_draft",
       "priority_review": true
     },
@@ -105,7 +105,7 @@
       "group": "Haze",
       "source": "https://huggingface.co/datasets/desonglll/reside-SOTS",
       "review_note": "Giữ xe tiền cảnh. Chi tiết tối trên vỉa hè chưa đủ rõ để xác nhận lớp.",
-      "annotation_file": "Haze-0011_0.95_0.16.json",
+      "annotation_file": "../Haze-0011_0.95_0.16.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -118,7 +118,7 @@
       "group": "Haze",
       "source": "https://huggingface.co/datasets/desonglll/reside-SOTS",
       "review_note": "Thêm xe nhìn thấy trên các làn và xe cắt sát mép trái. Xe rất xa vẫn có thể sót.",
-      "annotation_file": "Haze-0014_0.8_0.12.json",
+      "annotation_file": "../Haze-0014_0.8_0.12.json",
       "review_status": "revised_draft",
       "priority_review": true
     },
@@ -131,7 +131,7 @@
       "group": "Blur",
       "source": "https://huggingface.co/datasets/snah/GOPRO_Large",
       "review_note": "Tách thêm người rõ ở giữa, sát phải. Chỉ giữ crowd cho nhóm hậu cảnh chen sát nhau.",
-      "annotation_file": "Blur-GOPR0384_11_00_000001.json",
+      "annotation_file": "../Blur-GOPR0384_11_00_000001.json",
       "review_status": "revised_draft",
       "priority_review": true
     },
@@ -144,7 +144,7 @@
       "group": "Blur",
       "source": "https://huggingface.co/datasets/snah/GOPRO_Large",
       "review_note": "Tách thêm người riêng, thu nhỏ các vùng crowd và chỉnh phần che khuất phía trước.",
-      "annotation_file": "Blur-GOPR0384_11_05_004001.json",
+      "annotation_file": "../Blur-GOPR0384_11_05_004001.json",
       "review_status": "revised_draft",
       "priority_review": true
     },
@@ -157,7 +157,7 @@
       "group": "Blur",
       "source": "https://huggingface.co/datasets/snah/GOPRO_Large",
       "review_note": "Giữ các phần nhìn thấy sát biên. Hai người bên trái chồng lấn cần xác nhận lại.",
-      "annotation_file": "Blur-GOPR0385_11_01_003011.json",
+      "annotation_file": "../Blur-GOPR0385_11_01_003011.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -170,7 +170,7 @@
       "group": "Blur",
       "source": "https://huggingface.co/datasets/snah/GOPRO_Large",
       "review_note": "Thêm một người thấy rõ ở xa. Xe sát mép dưới và cụm người bị chắn vẫn cần rà lại.",
-      "annotation_file": "Blur-GOPR0410_11_00_000101.json",
+      "annotation_file": "../Blur-GOPR0410_11_00_000101.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -183,7 +183,7 @@
       "group": "Blur",
       "source": "https://huggingface.co/datasets/snah/GOPRO_Large",
       "review_note": "Bổ sung xe nhìn thấy ở xa. Phần đuôi xe chính đã đối chiếu với ảnh sạch.",
-      "annotation_file": "Blur-GOPR0854_11_00_000001.json",
+      "annotation_file": "../Blur-GOPR0854_11_00_000001.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -196,7 +196,7 @@
       "group": "LowLight",
       "source": "https://daooshee.github.io/BMVC2018website/",
       "review_note": "Totoro tạm dùng lớp teddy bear (88). Cần thống nhất quy ước cho thú nhồi bông.",
-      "annotation_file": "LowLight-22.json",
+      "annotation_file": "../LowLight-22.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -209,7 +209,7 @@
       "group": "LowLight",
       "source": "https://daooshee.github.io/BMVC2018website/",
       "review_note": "Bỏ hai nồi có tay cầm. Tách các bát nhìn thấy; đĩa phẳng ngoài danh mục COCO.",
-      "annotation_file": "LowLight-79.json",
+      "annotation_file": "../LowLight-79.json",
       "review_status": "revised_draft",
       "priority_review": true
     },
@@ -222,7 +222,7 @@
       "group": "LowLight",
       "source": "https://daooshee.github.io/BMVC2018website/",
       "review_note": "Thay ảnh 111 bằng 665 từ eval15. Bốn ghế có mặt ghế hoặc tựa nhận diện rõ; một số phần bị bàn che.",
-      "annotation_file": "LowLight-665.json",
+      "annotation_file": "../LowLight-665.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -235,7 +235,7 @@
       "group": "LowLight",
       "source": "https://daooshee.github.io/BMVC2018website/",
       "review_note": "Giữ nhãn thú nhồi bông, chai và hai vật dạng sách ở mép dưới để rà lại lớp.",
-      "annotation_file": "LowLight-493.json",
+      "annotation_file": "../LowLight-493.json",
       "review_status": "revised_draft",
       "priority_review": false
     },
@@ -248,7 +248,7 @@
       "group": "LowLight",
       "source": "https://daooshee.github.io/BMVC2018website/",
       "review_note": "Đối chiếu đường bao hai quyển mở chồng nhau; ranh giới tại gáy sách còn xấp xỉ.",
-      "annotation_file": "LowLight-547.json",
+      "annotation_file": "../LowLight-547.json",
       "review_status": "revised_draft",
       "priority_review": false
     }
