@@ -10,10 +10,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.roundToInt
 import kotlin.math.sqrt
-
-private const val EVALUATION_RESTORATION_MAX_SIDE = 480
 
 data class Settings(val mode: Mode = Mode.CPU, val threads: Int = 2, val fallback: Boolean = false)
 data class Outcome(val summary: String, val previews: List<Preview> = emptyList(), val records: List<Record> = emptyList())
@@ -53,27 +50,21 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
     private suspend fun restore(bitmap: Bitmap, settings: Settings, progress: (String) -> Unit): Inference<Bitmap> {
         progress("Đang nạp MIRAGE…")
         val load = clock()
-        return useSession(Model.Mirage, settings, miragePaddedSize(bitmap)) { session ->
-            val backend = session.backend
-            val label = if (backend.actual == Actual.Unverified) backend.requested.title else backend.actual.title
-            progress("Đang phục hồi ảnh trên $label…")
-            infer(session, Model.Mirage, bitmap, elapsed(load), ::restoredBitmap)
-        }
-    }
-
-    private suspend fun restoreForEvaluation(
-        bitmap: Bitmap, settings: Settings, progress: (String) -> Unit,
-    ): Inference<Bitmap> {
-        val longest = maxOf(bitmap.width, bitmap.height)
-        if (longest <= EVALUATION_RESTORATION_MAX_SIDE) return restore(bitmap, settings, progress)
-        val scale = EVALUATION_RESTORATION_MAX_SIDE.toDouble() / longest
-        val width = (bitmap.width * scale).roundToInt().coerceAtLeast(1)
-        val height = (bitmap.height * scale).roundToInt().coerceAtLeast(1)
-        val resized = Bitmap.createScaledBitmap(bitmap, width, height, true)
-        try {
-            return restore(resized, settings, progress)
-        } finally {
-            resized.recycle()
+        return useSession(Model.Mirage, settings, Size(TILE, TILE)) { session ->
+            val loaded = elapsed(load)
+            var pre = 0.0
+            var graph = 0.0
+            var post = 0.0
+            val image = stitchMirage(bitmap) { tile, index, count ->
+                currentCoroutineContext().ensureActive()
+                progress("MIRAGE · mảnh $index/$count · ${settings.mode.title}")
+                val part = infer(session, Model.Mirage, tile, 0.0, ::restoredBitmap)
+                pre += part.timing.preprocess
+                graph += part.timing.inference
+                post += part.timing.postprocess
+                part.result
+            }
+            Inference(image, session.backend, Timings(loaded, pre, graph, post, elapsed(load)))
         }
     }
 
@@ -89,16 +80,7 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
         return useSession(task, settings, verifiedYolo = true) { session ->
             val before = infer(session, task, input, elapsed(load), ::match)
             currentCoroutineContext().ensureActive()
-            val after = infer(session, task, restored, 0.0) { output, image, layout ->
-                // Keep the prediction coordinates in the original COCO annotation space.
-                val originalSpace = image.copy(
-                    width = input.width,
-                    height = input.height,
-                    scaleX = image.scaleX * restored.width / input.width,
-                    scaleY = image.scaleY * restored.height / input.height,
-                )
-                match(output, originalSpace, layout)
-            }
+            val after = infer(session, task, restored, 0.0, ::match)
             before to after
         }
     }
@@ -128,7 +110,7 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
                 val metrics = qualityJson(clean, input, image)
                 val details = JSONObject().put("sampleId", sample.id).put("dataset", sample.group.dataset)
                     .put("split", sample.split).put("restorationBackend", restoration.backend.json())
-                    .put("restorationTiming", restoration.timing.json()).put("quality", metrics)
+                    .put("restorationTileSize", TILE).put("restorationTiming", restoration.timing.json()).put("quality", metrics)
                 val summary = "${restoration.backend.actual.title} · ${fmt(restoration.timing.inference)} ms\n${qualitySummary(metrics)}"
                 progress("$prefix · Đang lưu kết quả…")
                 records += results.save(Model.Mirage.name, Model.Mirage.title, summary, details, image)
@@ -234,7 +216,7 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
                 }
                 val input = datasets.open(sample, sample.input)
                 try {
-                    val restored = restoreForEvaluation(input, settings) { progress("$prefix · $it") }
+                    val restored = restore(input, settings) { progress("$prefix · $it") }
                     try {
                         val backend = restored.backend.copy(cpuNodes = null, gpuNodes = null)
                         require(restorationBackend == null || backend == restorationBackend) {
@@ -270,7 +252,7 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
                 .put("images", JSONArray(paired.map { it.id })).put("excluded", excluded)
                 .put("restorationBackend", restorationBackend?.json() ?: JSONObject.NULL)
                 .put("downstreamBackend", downstreamBackend?.json() ?: JSONObject.NULL)
-                .put("restorationMaxSide", EVALUATION_RESTORATION_MAX_SIDE)
+                .put("restorationTileSize", TILE).put("originalResolution", true)
                 .put("evaluationConfig", "COCO-style AP101, IoU .50:.05:.95, maxDets=100/category/image, YOLO input=640, score≥0.001, class-aware NMS=0.7")
                 .put("before", before?.json() ?: JSONObject.NULL).put("after", after?.json() ?: JSONObject.NULL)
             val summary = if (before == null || after == null) {
@@ -293,7 +275,8 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
         val modes = if (settings.mode == Mode.All) listOf(Mode.CPU, Mode.GPU, Mode.Auto) else listOf(settings.mode)
         val records = mutableListOf<Record>()
         for (sample in samples) {
-            val bitmap = datasets.open(sample, sample.input)
+            val source = datasets.open(sample, sample.input)
+            val bitmap = if (model == Model.Mirage) try { mirageTile(source) } finally { source.recycle() } else source
             try {
                 for (mode in modes) {
                     currentCoroutineContext().ensureActive()
@@ -400,6 +383,7 @@ class Research(private val context: Context, val datasets: DatasetStore, val res
             val ordered = timings.sorted()
             metadata.put("meanMs", mean).put("stdMs", std).put("minMs", ordered.first()).put("maxMs", ordered.last())
                 .put("medianMs", (ordered[24] + ordered[25]) / 2).put("p95Ms", ordered[47])
+            if (model == Model.Mirage) summary += "\n1 mảnh 256×256"
             summary += "\nMean ${fmt(mean)} ms · min ${fmt(ordered.first())} · max ${fmt(ordered.last())} · SD ${fmt(std)}"
         }
         if (failure != null) summary += "\n$failure"
