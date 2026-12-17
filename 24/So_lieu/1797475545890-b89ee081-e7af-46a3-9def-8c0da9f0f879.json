@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "1797475545890-b89ee081-e7af-46a3-9def-8c0da9f0f879",
+  "kind": "Evaluation",
+  "title": "YOLO11n Segmentation",
+  "summary": "BSD68 · 5 ảnh hợp lệ\nmAP@50 23.33% → 58.21% (Δ 34.88 pp)\nmAP@50:95 14.13% → 27.55% (Δ 13.41 pp)",
+  "timestampMs": 1797475545895,
+  "details": {
+    "group": "Noise",
+    "task": "YOLO11n Segmentation",
+    "imagesTotal": 5,
+    "validAnnotationImages": 5,
+    "images": [
+      "BSD68-101087",
+      "BSD68-103070",
+      "BSD68-106024",
+      "BSD68-145086",
+      "BSD68-157055"
+    ],
+    "excluded": [],
+    "restorationBackend": {
+      "requested": "GPU-only",
+      "actual": "GPU-only",
+      "runtime": "ONNX Runtime 1.24.3 WebGPU",
+      "reason": null
+    },
+    "downstreamBackend": {
+      "requested": "GPU-only",
+      "actual": "GPU-only",
+      "runtime": "ONNX Runtime 1.24.3 WebGPU",
+      "reason": null,
+      "cpuNodes": 0,
+      "gpuNodes": 373
+    },
+    "restorationTileSize": 256,
+    "originalResolution": true,
+    "evaluationConfig": "COCO-style AP101, IoU .50:.05:.95, maxDets=100\/category\/image, YOLO input=640, score≥0.001, class-aware NMS=0.7",
+    "before": {
+      "ap50": 0.23331063653506537,
+      "ap50_95": 0.1413165861266171,
+      "classes": {
+        "1": {
+          "ap50": 0.6832425461402615,
+          "ap50_95": 0.5152663445064684
+        },
+        "16": {
+          "ap50": 0,
+          "ap50_95": 0
+        },
+        "19": {
+          "ap50": 0.25,
+          "ap50_95": 0.05
+        },
+        "46": {
+          "ap50": 0,
+          "ap50_95": 0
+        }
+      }
+    },
+    "after": {
+      "ap50": 0.5821016030174444,
+      "ap50_95": 0.27545084865629416,
+      "classes": {
+        "1": {
+          "ap50": 0.6617397454031116,
+          "ap50_95": 0.48688118811881187
+        },
+        "16": {
+          "ap50": 1,
+          "ap50_95": 0.4778877887788779
+        },
+        "19": {
+          "ap50": 0,
+          "ap50_95": 0
+        },
+        "46": {
+          "ap50": 0.666666666666666,
+          "ap50_95": 0.13703441772748687
+        }
+      }
+    },
+    "deltaAp50Pp": 34.879096648237905,
+    "deltaAp50_95Pp": 13.413426252967705
+  }
+}

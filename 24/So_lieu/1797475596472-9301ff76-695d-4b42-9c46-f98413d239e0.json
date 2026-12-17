@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "1797475596472-9301ff76-695d-4b42-9c46-f98413d239e0",
+  "kind": "Evaluation",
+  "title": "YOLO11n Segmentation",
+  "summary": "Rain100L · 5 ảnh hợp lệ\nmAP@50 80.20% → 100.00% (Δ 19.80 pp)\nmAP@50:95 72.18% → 90.10% (Δ 17.92 pp)",
+  "timestampMs": 1797475596473,
+  "details": {
+    "group": "Rain",
+    "task": "YOLO11n Segmentation",
+    "imagesTotal": 5,
+    "validAnnotationImages": 5,
+    "images": [
+      "Rain100L-8",
+      "Rain100L-11",
+      "Rain100L-18",
+      "Rain100L-23",
+      "Rain100L-26"
+    ],
+    "excluded": [],
+    "restorationBackend": {
+      "requested": "GPU-only",
+      "actual": "GPU-only",
+      "runtime": "ONNX Runtime 1.24.3 WebGPU",
+      "reason": null
+    },
+    "downstreamBackend": {
+      "requested": "GPU-only",
+      "actual": "GPU-only",
+      "runtime": "ONNX Runtime 1.24.3 WebGPU",
+      "reason": null,
+      "cpuNodes": 0,
+      "gpuNodes": 373
+    },
+    "restorationTileSize": 256,
+    "originalResolution": true,
+    "evaluationConfig": "COCO-style AP101, IoU .50:.05:.95, maxDets=100\/category\/image, YOLO input=640, score≥0.001, class-aware NMS=0.7",
+    "before": {
+      "ap50": 0.801980198019802,
+      "ap50_95": 0.7217821782178218,
+      "classes": {
+        "1": {
+          "ap50": 0.801980198019802,
+          "ap50_95": 0.7217821782178218
+        }
+      }
+    },
+    "after": {
+      "ap50": 1,
+      "ap50_95": 0.9009900990099009,
+      "classes": {
+        "1": {
+          "ap50": 1,
+          "ap50_95": 0.9009900990099009
+        }
+      }
+    },
+    "deltaAp50Pp": 19.8019801980198,
+    "deltaAp50_95Pp": 17.920792079207914
+  }
+}

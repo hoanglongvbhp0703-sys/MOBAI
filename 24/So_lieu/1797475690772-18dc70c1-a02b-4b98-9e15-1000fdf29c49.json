@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "1797475690772-18dc70c1-a02b-4b98-9e15-1000fdf29c49",
+  "kind": "Evaluation",
+  "title": "YOLO11n Segmentation",
+  "summary": "SOTS · 5 ảnh hợp lệ\nmAP@50 50.30% → 50.91% (Δ 0.61 pp)\nmAP@50:95 22.30% → 23.57% (Δ 1.27 pp)",
+  "timestampMs": 1797475690772,
+  "details": {
+    "group": "Haze",
+    "task": "YOLO11n Segmentation",
+    "imagesTotal": 5,
+    "validAnnotationImages": 5,
+    "images": [
+      "SOTS-0007_0.9_0.16",
+      "SOTS-0009_0.8_0.16",
+      "SOTS-0010_0.95_0.16",
+      "SOTS-0011_0.95_0.16",
+      "SOTS-0014_0.8_0.12"
+    ],
+    "excluded": [],
+    "restorationBackend": {
+      "requested": "GPU-only",
+      "actual": "GPU-only",
+      "runtime": "ONNX Runtime 1.24.3 WebGPU",
+      "reason": null
+    },
+    "downstreamBackend": {
+      "requested": "GPU-only",
+      "actual": "GPU-only",
+      "runtime": "ONNX Runtime 1.24.3 WebGPU",
+      "reason": null,
+      "cpuNodes": 0,
+      "gpuNodes": 373
+    },
+    "restorationTileSize": 256,
+    "originalResolution": true,
+    "evaluationConfig": "COCO-style AP101, IoU .50:.05:.95, maxDets=100\/category\/image, YOLO input=640, score≥0.001, class-aware NMS=0.7",
+    "before": {
+      "ap50": 0.5029784080863181,
+      "ap50_95": 0.22297776154738175,
+      "classes": {
+        "1": {
+          "ap50": 0.7763435875360118,
+          "ap50_95": 0.37043166046179404
+        },
+        "2": {
+          "ap50": 0.5,
+          "ap50_95": 0.1
+        },
+        "3": {
+          "ap50": 0.581183531489051,
+          "ap50_95": 0.26305693882202486
+        },
+        "6": {
+          "ap50": 0.8349834983498359,
+          "ap50_95": 0.46798679867986837
+        },
+        "18": {
+          "ap50": 0.2524752475247525,
+          "ap50_95": 0.100990099009901
+        },
+        "51": {
+          "ap50": 0.5758629917045753,
+          "ap50_95": 0.2583788338580838
+        },
+        "67": {
+          "ap50": 0,
+          "ap50_95": 0
+        }
+      }
+    },
+    "after": {
+      "ap50": 0.5091017257545601,
+      "ap50_95": 0.23566295426071945,
+      "classes": {
+        "1": {
+          "ap50": 0.7530307781909414,
+          "ap50_95": 0.3700087681683488
+        },
+        "2": {
+          "ap50": 0.5,
+          "ap50_95": 0.06111111111111108
+        },
+        "3": {
+          "ap50": 0.5524570925732529,
+          "ap50_95": 0.2589551665628232
+        },
+        "6": {
+          "ap50": 1,
+          "ap50_95": 0.6
+        },
+        "18": {
+          "ap50": 0.2524752475247525,
+          "ap50_95": 0.12623762376237624
+        },
+        "51": {
+          "ap50": 0.5057489619929741,
+          "ap50_95": 0.23332801022037702
+        },
+        "67": {
+          "ap50": 0,
+          "ap50_95": 0
+        }
+      }
+    },
+    "deltaAp50Pp": 0.6123317668242034,
+    "deltaAp50_95Pp": 1.2685192713337705
+  }
+}
